@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Job names are required status checks on main: renaming one blocks merges.
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install ruff
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --require-hashes --only-binary :all: -r requirements-lint.txt
+      - name: Lint
+        run: '"$RUNNER_TEMP/venv/bin/ruff" check --output-format=github .'
+
+  build-and-test:
+    name: build-and-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build -t code-bench:ci .
+      - name: Check KEMs
+        run: docker run --rm --network none code-bench:ci check-kems
+      - name: Unit tests without network
+        run: >
+          docker run --rm --network none
+          -v "$PWD:/work:ro" -w /work
+          -e PYTHONPATH=src -e PYTHONDONTWRITEBYTECODE=1
+          code-bench:ci python -m unittest discover -s tests/unit -v
