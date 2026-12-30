@@ -25,7 +25,13 @@ docker build -t code-bench:local .
 docker run --rm -it -v "$PWD:/work" -w /work code-bench:local
 ```
 
-The environment currently builds liboqs 0.16.0. Upgrading to 0.17.0 and adding `liboqs-python` are the first items in the backlog.
+The image builds liboqs 0.17.0 from a pinned commit, with Classic McEliece enabled, and fails to build if any of the benchmarked KEMs is missing. To run that check again:
+
+```bash
+docker run --rm code-bench:local check-kems
+```
+
+`liboqs-python` is not included yet. APT packages are not pinned, so rebuilds are not bit-for-bit identical.
 
 ## Documentation
 
