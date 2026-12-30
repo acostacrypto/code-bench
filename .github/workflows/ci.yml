@@ -45,5 +45,5 @@ jobs:
         run: >
           docker run --rm --network none
           -v "$PWD:/work:ro" -w /work
-          -e PYTHONPATH=src -e PYTHONDONTWRITEBYTECODE=1
-          code-bench:ci python -m unittest discover -s tests/unit -v
+          -e PYTHONDONTWRITEBYTECODE=1
+          code-bench:ci pytest -v
