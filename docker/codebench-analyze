@@ -1,0 +1,17 @@
+#!/bin/sh
+# Usage: codebench-analyze [RUN_DIRECTORY...], from the repository mounted at /work.
+# Writes the table, the figures and the executed notebook to results/analysis.
+set -eu
+notebook="${CODEBENCH_NOTEBOOK:-/work/analysis/analysis.ipynb}"
+
+# The notebook runs from its own directory, so make every path absolute here.
+runs=""
+for run in "$@"; do
+    runs="$runs $(realpath "$run")"
+done
+out="${CODEBENCH_OUT:-/work/results/analysis}"
+mkdir -p "$out"
+out="$(realpath "$out")"
+
+export CODEBENCH_RUNS="$runs" CODEBENCH_OUT="$out" HOME=/tmp PYTHONDONTWRITEBYTECODE=1
+exec jupyter execute "$notebook" --output="$out/report.ipynb"
