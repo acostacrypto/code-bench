@@ -31,13 +31,13 @@ The environment currently builds liboqs 0.16.0. Upgrading to 0.17.0 and adding `
 
 - [Project plan](docs/PLANNING.md)
 - [Backlog](docs/BACKLOG.md)
-- [Software design document](docs/SDD.md)
+- [Specification (Spec-Driven Development)](docs/SDD.md)
 
 ## Security
 
 This is research and educational software. The post-quantum libraries used here are experimental. Do not use it to protect real data or secrets, and do not commit keys, credentials or sensitive results.
 
-Classic McEliece is included as a study case only: recent cryptanalysis has led liboqs to disable it by default and to schedule its removal.
+Classic McEliece is benchmarked like the other families. liboqs disables it by default and has scheduled its removal, so it must be enabled explicitly at build time.
 
 ## License
 
