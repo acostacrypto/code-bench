@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the sources of the repository mounted at /work.
+PYTHONPATH="/work/src${PYTHONPATH:+:$PYTHONPATH}" PYTHONDONTWRITEBYTECODE=1 \
+    exec python -m codebench "$@"

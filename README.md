@@ -4,7 +4,7 @@ A reproducible test bench for code-based post-quantum key encapsulation mechanis
 
 ## Status
 
-Early stage. The repository currently provides the build environment and the guarded loading of liboqs from Python. Benchmarks and the educational module are not implemented yet.
+Early stage. The repository currently provides a command line to measure keygen, encapsulation and decapsulation, and to summarise the results. The analysis notebook and the educational module are not implemented yet.
 
 ## Planned features
 
@@ -38,6 +38,24 @@ Run the tests without network access:
 ```bash
 docker run --rm --network none -v "$PWD:/work:ro" -w /work -e PYTHONDONTWRITEBYTECODE=1 code-bench:local pytest
 ```
+
+## Usage
+
+The commands run the sources of the repository mounted at `/work`. `--user` keeps the result files owned by you.
+
+```bash
+docker run --rm --network none -v "$PWD:/work" -w /work --user "$(id -u):$(id -g)" code-bench:local codebench list
+```
+
+```bash
+docker run --rm --network none -v "$PWD:/work" -w /work --user "$(id -u):$(id -g)" code-bench:local codebench run --iterations 200 --warmup 10 --conditions "mains power, best performance" --out results/run-001
+```
+
+```bash
+docker run --rm --network none -v "$PWD:/work" -w /work code-bench:local codebench summary results/run-001
+```
+
+`run` writes `samples.csv` and `run.json` into a new directory and never overwrites one. `--families` limits it to some of `hqc,bike,mceliece,mlkem`. Exit codes: 0 success, 1 round-trip failure, 2 invalid usage or environment. Timings describe one machine and one set of versions; they are not a measure of security.
 
 ## Security
 

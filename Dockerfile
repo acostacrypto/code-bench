@@ -37,6 +37,7 @@ RUN python3 -m venv /opt/codebench/venv \
     && pip install --no-cache-dir --require-hashes --only-binary :all: \
        -r /opt/codebench/requirements.txt -r /opt/codebench/requirements-dev.txt
 COPY --chmod=755 docker/check-kems.py /usr/local/bin/check-kems
+COPY --chmod=755 docker/codebench /usr/local/bin/codebench
 RUN check-kems && python -c 'import oqs; assert oqs.oqs_version() == "0.17.0"'
 WORKDIR /work
 CMD ["bash"]
