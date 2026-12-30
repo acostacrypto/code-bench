@@ -4,6 +4,7 @@ liboqs-python clones and builds liboqs when it cannot load it, so the library
 is checked before the wrapper is imported.
 """
 import ctypes
+import logging
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -33,11 +34,17 @@ def _require_version(found: str) -> None:
         raise LiboqsError(f"expected liboqs {LIBOQS_VERSION}, found {found}")
 
 
+def _warnings_only(record: logging.LogRecord) -> bool:
+    return record.levelno >= logging.WARNING
+
+
 def load_oqs():
     """Return the `oqs` module, or raise LiboqsError without downloading anything."""
     prefix = os.environ.setdefault("OQS_INSTALL_PATH", DEFAULT_INSTALL_PATH)
     _require_version(_library_version(Path(prefix, "lib", "liboqs.so")))
 
+    # The wrapper logs an informational line to stdout when imported.
+    logging.getLogger("oqs.oqs").addFilter(_warnings_only)
     import oqs
 
     # The wrapper prefers a system-wide liboqs over OQS_INSTALL_PATH.
