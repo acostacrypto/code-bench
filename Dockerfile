@@ -28,8 +28,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /opt/oqs /opt/oqs
 ENV OQS_INSTALL_PATH=/opt/oqs LD_LIBRARY_PATH=/opt/oqs/lib \
-    CODEBENCH_LIBOQS_REF=${LIBOQS_REF}
+    CODEBENCH_LIBOQS_REF=${LIBOQS_REF} \
+    PATH=/opt/codebench/venv/bin:$PATH
+COPY requirements.txt /opt/codebench/requirements.txt
+RUN python3 -m venv /opt/codebench/venv \
+    && pip install --no-cache-dir --require-hashes --only-binary :all: \
+       -r /opt/codebench/requirements.txt
 COPY --chmod=755 docker/check-kems.py /usr/local/bin/check-kems
-RUN check-kems
+RUN check-kems && python -c 'import oqs; assert oqs.oqs_version() == "0.17.0"'
 WORKDIR /work
 CMD ["bash"]

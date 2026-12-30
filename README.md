@@ -4,7 +4,7 @@ A reproducible test bench for code-based post-quantum key encapsulation mechanis
 
 ## Status
 
-Early stage. The repository currently provides the build environment and the design documents. Benchmarks, Python bindings and the educational module are not implemented yet.
+Early stage. The repository currently provides the build environment, the design documents and the guarded loading of liboqs from Python. Benchmarks and the educational module are not implemented yet.
 
 ## Planned features
 
@@ -31,7 +31,13 @@ The image builds liboqs 0.17.0 from a pinned commit, with Classic McEliece enabl
 docker run --rm code-bench:local check-kems
 ```
 
-`liboqs-python` is not included yet. APT packages are not pinned, so rebuilds are not bit-for-bit identical.
+It includes `liboqs-python` 0.17.0, installed from a hash-pinned [requirements file](requirements.txt). APT packages are not pinned, so rebuilds are not bit-for-bit identical.
+
+Run the tests without network access:
+
+```bash
+docker run --rm --network none -v "$PWD:/work:ro" -w /work -e PYTHONPATH=src -e PYTHONDONTWRITEBYTECODE=1 code-bench:local python -m unittest discover -s tests/unit -v
+```
 
 ## Documentation
 
