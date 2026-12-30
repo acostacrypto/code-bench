@@ -5,6 +5,8 @@ is checked before the wrapper is imported.
 """
 import ctypes
 import os
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 LIBOQS_VERSION = "0.17.0"
@@ -41,3 +43,30 @@ def load_oqs():
     # The wrapper prefers a system-wide liboqs over OQS_INSTALL_PATH.
     _require_version(oqs.oqs_version())
     return oqs
+
+
+@dataclass(frozen=True)
+class RoundTrip:
+    """Outcome of one round-trip: sizes in bytes only, never keys or secrets."""
+
+    ok: bool
+    public_key: int
+    secret_key: int
+    ciphertext: int
+    shared_secret: int
+
+
+def round_trip(oqs, name: str, tamper: Callable[[bytes], bytes] | None = None) -> RoundTrip:
+    """Run keygen, encaps and decaps; `tamper` alters the ciphertext before decaps."""
+    with oqs.KeyEncapsulation(name) as instance:
+        public_key = instance.generate_keypair()
+        secret_key_length = len(instance.export_secret_key())
+        ciphertext, sent = instance.encap_secret(public_key)
+        received = instance.decap_secret(tamper(ciphertext) if tamper else ciphertext)
+    return RoundTrip(
+        ok=received == sent,
+        public_key=len(public_key),
+        secret_key=secret_key_length,
+        ciphertext=len(ciphertext),
+        shared_secret=len(sent),
+    )
