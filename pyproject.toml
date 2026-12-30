@@ -7,7 +7,7 @@ license = "MIT"
 dependencies = ["liboqs-python==0.17.0"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "analysis"]
 testpaths = ["tests"]
 addopts = "--strict-markers --strict-config -p no:cacheprovider"
 filterwarnings = ["error"]
@@ -15,7 +15,14 @@ filterwarnings = ["error"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src"]
+src = ["src", "analysis"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["codebench", "plots", "stats"]
+
+[tool.ruff.lint.per-file-ignores]
+# The notebook extends sys.path before importing the project.
+"*.ipynb" = ["E402"]

@@ -4,7 +4,7 @@ A reproducible test bench for code-based post-quantum key encapsulation mechanis
 
 ## Status
 
-Early stage. The repository currently provides a command line to measure keygen, encapsulation and decapsulation, and to summarise the results. The analysis notebook and the educational module are not implemented yet.
+Early stage. The repository currently provides a command line to measure keygen, encapsulation and decapsulation, and a notebook that analyses the results. The educational module is not implemented yet.
 
 ## Planned features
 
@@ -56,6 +56,14 @@ docker run --rm --network none -v "$PWD:/work" -w /work code-bench:local codeben
 ```
 
 `run` writes `samples.csv` and `run.json` into a new directory and never overwrites one. `--families` limits it to some of `hqc,bike,mceliece,mlkem`. Exit codes: 0 success, 1 round-trip failure, 2 invalid usage or environment. Timings describe one machine and one set of versions; they are not a measure of security.
+
+## Analysis
+
+```bash
+docker run --rm --network none -v "$PWD:/work" -w /work --user "$(id -u):$(id -g)" code-bench:local codebench-analyze results/run-001 results/run-002 results/run-003
+```
+
+This runs [the notebook](analysis/analysis.ipynb) on one directory per session and writes `summary.csv`, three figures and the executed notebook to `results/analysis/`. It reports medians, interquartile ranges, 95 % bootstrap intervals and the variation between sessions, and refuses to mix runs made with different builds, machines or parameters.
 
 ## Security
 
