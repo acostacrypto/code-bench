@@ -19,6 +19,8 @@ RUN sh /usr/local/bin/fetch-oqs-source.sh https://github.com/open-quantum-safe/l
        -DBUILD_SHARED_LIBS=ON -DOQS_BUILD_ONLY_LIB=ON -DOQS_USE_OPENSSL=ON \
        -DOQS_DIST_BUILD=ON -DOQS_ENABLE_KEM_CLASSIC_MCELIECE=ON \
     && cmake --build liboqs/build && cmake --install liboqs/build
+# Recorded in the metadata of every run.
+RUN gcc --version | head -n 1 > /opt/oqs/compiler.txt
 
 FROM ${BASE_IMAGE} AS runtime
 ARG LIBOQS_REF=53cad902c0e2b9104de2497c0cf2c86d1f6a2b83
