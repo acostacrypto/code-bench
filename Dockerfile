@@ -29,7 +29,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /opt/oqs /opt/oqs
 ENV OQS_INSTALL_PATH=/opt/oqs LD_LIBRARY_PATH=/opt/oqs/lib \
     CODEBENCH_LIBOQS_REF=${LIBOQS_REF}
-COPY docker/check-kems.py /usr/local/bin/check-kems
-RUN python3 /usr/local/bin/check-kems
+COPY --chmod=755 docker/check-kems.py /usr/local/bin/check-kems
+RUN check-kems
 WORKDIR /work
 CMD ["bash"]
