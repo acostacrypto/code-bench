@@ -22,7 +22,8 @@ def main() -> int:
     oqs.OQS_version.restype = ctypes.c_char_p
     missing = [name for name in EXPECTED if not oqs.OQS_KEM_alg_is_enabled(name.encode())]
 
-    print(f"liboqs {oqs.OQS_version().decode()}: {len(EXPECTED) - len(missing)}/{len(EXPECTED)} KEMs enabled")
+    version, found = oqs.OQS_version().decode(), len(EXPECTED) - len(missing)
+    print(f"liboqs {version}: {found}/{len(EXPECTED)} KEMs enabled")
     if missing:
         print("Missing KEMs: " + ", ".join(missing), file=sys.stderr)
         return 1
