@@ -4,7 +4,7 @@ A reproducible test bench for code-based post-quantum key encapsulation mechanis
 
 ## Status
 
-Early stage. The repository currently provides the build environment, the design documents and the guarded loading of liboqs from Python. Benchmarks and the educational module are not implemented yet.
+Early stage. The repository currently provides the build environment and the guarded loading of liboqs from Python. Benchmarks and the educational module are not implemented yet.
 
 ## Planned features
 
@@ -38,12 +38,6 @@ Run the tests without network access:
 ```bash
 docker run --rm --network none -v "$PWD:/work:ro" -w /work -e PYTHONDONTWRITEBYTECODE=1 code-bench:local pytest
 ```
-
-## Documentation
-
-- [Project plan](docs/PLANNING.md)
-- [Backlog](docs/BACKLOG.md)
-- [Specification (Spec-Driven Development)](docs/SDD.md)
 
 ## Security
 
