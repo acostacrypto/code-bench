@@ -4,7 +4,7 @@ A reproducible test bench for code-based post-quantum key encapsulation mechanis
 
 ## Status
 
-Early stage. The repository currently provides a command line to measure keygen, encapsulation and decapsulation, and a notebook that analyses the results. The educational module is not implemented yet.
+The repository provides a command line to measure keygen, encapsulation and decapsulation, a notebook that analyses the results, and the report of a first campaign. The educational module is not implemented yet.
 
 ## Planned features
 
@@ -64,6 +64,10 @@ docker run --rm --network none -v "$PWD:/work" -w /work --user "$(id -u):$(id -g
 ```
 
 This runs [the notebook](analysis/analysis.ipynb) on one directory per session and writes `summary.csv`, three figures and the executed notebook to `results/analysis/`. It reports medians, interquartile ranges, 95 % bootstrap intervals and the variation between sessions, and refuses to mix runs made with different builds, machines or parameters.
+
+## Results
+
+[Campaign v0.1.0](docs/campaigns/v0.1.0/README.md): method, results and threats to validity of three sessions on an Intel Core i7-1355U laptop under WSL2. The raw samples are attached to the release.
 
 ## Security
 
