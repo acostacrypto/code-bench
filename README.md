@@ -31,7 +31,7 @@ The image builds liboqs 0.17.0 from a pinned commit, with Classic McEliece enabl
 docker run --rm code-bench:local check-kems
 ```
 
-It includes `liboqs-python` 0.17.0, installed from a hash-pinned [requirements file](requirements.txt), and pytest for the tests. APT packages are not pinned, so rebuilds are not bit-for-bit identical.
+It includes `liboqs-python` 0.17.0, installed from a hash-pinned [requirements file](requirements.txt), and pytest for the tests. APT packages are not pinned, and the image installs the pending Ubuntu updates, so rebuilds are not bit-for-bit identical.
 
 Run the tests without network access:
 
@@ -82,6 +82,8 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work -e PYTHONDONTWRITEBYT
 ## Security
 
 This is research and educational software. The post-quantum libraries used here are experimental. Do not use it to protect real data or secrets, and do not commit keys, credentials or sensitive results.
+
+The CI fails on high-severity findings of [bandit](https://github.com/PyCQA/bandit), on known vulnerabilities in the pinned Python packages (pip-audit) and on secrets anywhere in the history ([gitleaks](https://github.com/gitleaks/gitleaks)). One Pillow advisory without a fixed release is excepted, as explained in the [workflow](.github/workflows/ci.yml). The CI also publishes an SBOM of the image (Syft) as the `sbom` artifact and fails on high or critical findings in it (Trivy). liboqs is listed in the SBOM through a [declared entry](docker/liboqs.cdx.json), but none of these scanners is known to check it for vulnerabilities: follow its advisories.
 
 Classic McEliece is benchmarked like the other families. liboqs disables it by default and has scheduled its removal, so it must be enabled explicitly at build time.
 
