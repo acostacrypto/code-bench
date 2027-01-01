@@ -13,7 +13,7 @@ A reproducible test bench for code-based post-quantum key encapsulation mechanis
 
 - Docker with BuildKit, and Internet access to build the image.
 - Git with support for SHA-256 repositories.
-- A POSIX shell on Linux or WSL2. The project is tested on linux/amd64 only.
+- A POSIX shell on Linux or WSL2. The project is tested on linux/amd64; on linux/arm64 its KEMs and tests were checked once under emulation, not on ARM hardware, and CI does not cover it.
 
 ## Quick start
 
