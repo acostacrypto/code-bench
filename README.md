@@ -83,6 +83,8 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work -e PYTHONDONTWRITEBYT
 
 This is research and educational software. The post-quantum libraries used here are experimental. Do not use it to protect real data or secrets, and do not commit keys, credentials or sensitive results.
 
+The CI fails on high-severity findings of [bandit](https://github.com/PyCQA/bandit), on known vulnerabilities in the pinned Python packages (pip-audit) and on secrets anywhere in the history ([gitleaks](https://github.com/gitleaks/gitleaks)). One Pillow advisory without a fixed release is excepted, as explained in the [workflow](.github/workflows/ci.yml). These checks do not cover liboqs, which is C code.
+
 Classic McEliece is benchmarked like the other families. liboqs disables it by default and has scheduled its removal, so it must be enabled explicitly at build time.
 
 ## License
