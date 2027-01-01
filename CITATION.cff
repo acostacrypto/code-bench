@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Code Bench in your work, please cite it as below."
+type: software
+title: Code Bench
+abstract: >-
+  A reproducible test bench for code-based post-quantum key encapsulation mechanisms:
+  HQC, BIKE and Classic McEliece, with ML-KEM as a lattice baseline.
+authors:
+  - family-names: Acosta Fonseca
+    given-names: Frank Ernesto
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/acostacrypto/code-bench"
+keywords:
+  - post-quantum cryptography
+  - code-based cryptography
+  - HQC
+  - BIKE
+  - Classic McEliece
+  - benchmark
