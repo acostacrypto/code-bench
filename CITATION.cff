@@ -8,7 +8,8 @@ abstract: >-
 authors:
   - family-names: Acosta Fonseca
     given-names: Frank Ernesto
-version: 0.1.0
+version: 1.0.0
+date-released: "2027-01-01"
 license: MIT
 repository-code: "https://github.com/acostacrypto/code-bench"
 keywords:
