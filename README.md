@@ -4,7 +4,7 @@ A reproducible test bench for code-based post-quantum key encapsulation mechanis
 
 ## Status
 
-The repository provides a command line to measure keygen, encapsulation and decapsulation, a notebook that analyses the results, and the report of a first campaign. The educational module is in progress: it can encrypt and decrypt with a toy McEliece, but has no demonstration or explanation yet.
+The repository provides a command line to measure keygen, encapsulation and decapsulation, a notebook that analyses the results, and the report of a first campaign. An educational module shows a toy McEliece step by step, with its [mathematical explanation](educational/README.md).
 
 ## Planned features
 
@@ -64,6 +64,16 @@ docker run --rm --network none -v "$PWD:/work" -w /work --user "$(id -u):$(id -g
 ```
 
 This runs [the notebook](analysis/analysis.ipynb) on one directory per session and writes `summary.csv`, three figures and the executed notebook to `results/analysis/`. It reports medians, interquartile ranges, 95 % bootstrap intervals and the variation between sessions, and refuses to mix runs made with different builds, machines or parameters.
+
+## Educational module
+
+[`educational/`](educational) is a toy McEliece over binary Goppa codes, in pure Python and with parameters far too small to be secure; its [README](educational/README.md) explains the mathematics. This shows one encryption and decryption step by step:
+
+```bash
+docker run --rm --network none -v "$PWD:/work:ro" -w /work -e PYTHONDONTWRITEBYTECODE=1 code-bench:local python -m educational
+```
+
+`--m` (up to 8), `--t` and `--seed` change the code and the run. The benchmark does not use this module.
 
 ## Results
 
