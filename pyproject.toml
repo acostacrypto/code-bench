@@ -7,7 +7,7 @@ license = "MIT"
 dependencies = ["liboqs-python==0.17.0"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src", "analysis"]
+pythonpath = ["src", "analysis", "."]
 testpaths = ["tests"]
 addopts = "--strict-markers --strict-config -p no:cacheprovider"
 filterwarnings = ["error"]
@@ -21,7 +21,7 @@ src = ["src", "analysis"]
 select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["codebench", "plots", "stats"]
+known-first-party = ["codebench", "educational", "plots", "stats"]
 
 [tool.ruff.lint.per-file-ignores]
 # The notebook extends sys.path before importing the project.
