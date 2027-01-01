@@ -36,3 +36,21 @@ def test_bandit_reads_every_directory_with_python_code():
                  if "bin/bandit" in line]
 
     assert directories <= set(command.split())
+
+
+def test_tool_images_are_pinned_by_digest():
+    images = [line.split(":", 1)[1].strip() for workflow in WORKFLOWS
+              for line in workflow.read_text().splitlines()
+              if re.match(r"\s+(SYFT|TRIVY)_IMAGE:", line)]
+
+    assert len(images) == 2
+    assert all(re.fullmatch(r"[\w./-]+:[\w.]+@sha256:[0-9a-f]{64}", image) for image in images)
+
+
+def test_the_build_job_publishes_the_sbom_and_scans_the_image():
+    text = "".join(workflow.read_text() for workflow in WORKFLOWS)
+    build_job = text.split("\n  build-and-test:\n", 1)[1].split("\n  security:\n", 1)[0]
+
+    assert "actions/upload-artifact@" in build_job
+    assert '.name == "liboqs"' in build_job
+    assert "--severity HIGH,CRITICAL --exit-code 1" in build_job

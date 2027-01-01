@@ -25,10 +25,13 @@ RUN gcc --version | head -n 1 > /opt/oqs/compiler.txt
 FROM ${BASE_IMAGE} AS runtime
 ARG LIBOQS_REF=53cad902c0e2b9104de2497c0cf2c86d1f6a2b83
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# upgrade: the pinned base image may lag behind the security updates of Ubuntu.
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     ca-certificates libssl3t64 python3 python3-pip python3-venv \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /opt/oqs /opt/oqs
+# Scanners cannot detect a library built from source: declare it for the SBOM.
+COPY docker/liboqs.cdx.json /opt/oqs/liboqs.cdx.json
 ENV OQS_INSTALL_PATH=/opt/oqs LD_LIBRARY_PATH=/opt/oqs/lib \
     CODEBENCH_LIBOQS_REF=${LIBOQS_REF} \
     PATH=/opt/codebench/venv/bin:$PATH
