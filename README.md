@@ -4,7 +4,7 @@ A reproducible test bench for code-based post-quantum key encapsulation mechanis
 
 ## Status
 
-The repository provides a command line to measure keygen, encapsulation and decapsulation, a notebook that analyses the results, and the report of a first campaign. The educational module is not implemented yet.
+The repository provides a command line to measure keygen, encapsulation and decapsulation, a notebook that analyses the results, and the report of a first campaign. The educational module is in progress: it has GF(2^m) arithmetic and binary Goppa codes, but no encryption yet.
 
 ## Planned features
 
