@@ -14,8 +14,7 @@ from collections.abc import Sequence
 
 from educational import poly
 from educational.gf2m import Field
-
-Matrix = list[list[int]]
+from educational.matrix import Matrix, null_space
 
 
 def parity_check(field: Field, g: Sequence[int], support: Sequence[int]) -> Matrix:
@@ -30,32 +29,6 @@ def parity_check(field: Field, g: Sequence[int], support: Sequence[int]) -> Matr
         rows += [[element >> bit & 1 for element in row] for bit in range(field.m)]
         row = [field.mul(element, a) for element, a in zip(row, support, strict=True)]
     return rows
-
-
-def null_space(matrix: Matrix) -> Matrix:
-    """Basis of the words c with matrix·c = 0, by Gaussian elimination over GF(2)."""
-    rows, columns = [list(row) for row in matrix], len(matrix[0])
-    pivots: list[int] = []
-    for column in range(columns):
-        rank = len(pivots)
-        found = next((i for i in range(rank, len(rows)) if rows[i][column]), None)
-        if found is None:
-            continue
-        rows[rank], rows[found] = rows[found], rows[rank]
-        for i, row in enumerate(rows):
-            if i != rank and row[column]:
-                rows[i] = [x ^ y for x, y in zip(row, rows[rank], strict=True)]
-        pivots.append(column)
-
-    # Each column without a pivot is a free bit; the others are deduced from it.
-    basis = []
-    for free in sorted(set(range(columns)) - set(pivots)):
-        word = [0] * columns
-        word[free] = 1
-        for row, pivot in zip(rows, pivots, strict=False):
-            word[pivot] = row[free]
-        basis.append(word)
-    return basis
 
 
 class GoppaCode:
@@ -76,8 +49,12 @@ class GoppaCode:
         if self.n <= field.m * self.t:
             raise ValueError("support too short: it needs more than m·t elements")
         self.H = parity_check(field, g, support)
-        self.G = null_space(self.H)
+        self.G, self._message_positions = null_space(self.H)
         self.k = len(self.G)
+
+    def message(self, word: Sequence[int]) -> list[int]:
+        """The message m such that m·G is the given word of the code."""
+        return [word[i] for i in self._message_positions]
 
 
 def random_code(m: int, t: int, rng: random.Random) -> GoppaCode:
