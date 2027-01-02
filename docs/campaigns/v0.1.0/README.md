@@ -23,7 +23,7 @@ sha256sum -c SHA256SUMS
 tar -xzf code-bench-v0.1.0-data.tar.gz
 ```
 
-Then, from the root of the repository, with the image [built](../../../README.md#getting-started):
+Then, from the root of the repository, with the image [built](../../../README.md#quick-start):
 
 ```bash
 docker run --rm --network none -v "$PWD:/work" -w /work --user "$(id -u):$(id -g)" code-bench:local sh -c 'codebench-analyze results/v0.1.0/run-*'
@@ -167,7 +167,7 @@ There were no failures in 600 round-trips per variant. That only bounds the fail
 **Measurement**
 
 - The CPU mixes performance and efficiency cores, and WSL2 does not let us control which one runs a measurement, nor its frequency.
-- Fixed costs of the Python wrapper are included and have not been quantified. They matter most for operations of a few tens of microseconds.
+- The cost of the Python wrapper is included. It was [quantified later](../../speed_kem/README.md), on another machine: a few microseconds for most operations, but for Classic McEliece encapsulation it more than doubles the time, as the public key is copied on every call. So the encapsulation times of Classic McEliece above, and their comparison with HQC at level 1, describe calls from Python and not liboqs itself: in C, on that machine, Classic McEliece encapsulated about 3 times as fast as HQC at level 1.
 - Variants are interleaved, so each operation may start with caches filled by another variant. Key generation is the first call of each repetition and may be the most affected. A program that repeats one operation would probably see lower times.
 - Three sessions on one machine are too few to estimate the variation between sessions, and the bootstrap intervals do not include it.
 

@@ -151,6 +151,19 @@ Reading the lists as polynomials:
 - **Textbook scheme.** Adding a row of `G'` to a ciphertext gives a valid encryption of a related message. Nothing detects it.
 - **Implementation.** Table lookups and branches depend on secrets, and `random` is not a cryptographic generator.
 
+## Attacking the toy
+
+Two attacks recover the message from the public key and the ciphertext alone:
+
+- **Brute force** tries all `C(n, t)` error patterns until what remains is a word of the public code.
+- **Prange's information set decoding** picks `k` positions and hopes that none of them has an error. If so, they determine the message. A set has no error once in `C(n, k) / C(n - t, k)` tries.
+
+`python -m educational.attacks --m 6 --t 4` runs both on `n = 64`, where brute force has 635,376 patterns and about one set of positions in 60 has no error. Larger codes are refused. At the size of Classic McEliece both are hopeless: that is what the parameters are chosen for.
+
+## Decryption failures
+
+Patterson's decoder corrects any `t` errors, so this scheme does not fail. `python -m educational.dfr` counts failures anyway, and reports an upper bound: `N` trials without a failure only show that the rate is below about `3/N`, with 95 % confidence. With `t + 1` errors, as a control, almost every decryption fails.
+
 ## From the toy to what the benchmark measures
 
 Classic McEliece is a key encapsulation mechanism built on Niederreiter's variant: the ciphertext is the syndrome `H·e` of an error vector, and the shared key is derived by hashing. Its public key is the non-trivial part of `H` written as `[I | T]`.
