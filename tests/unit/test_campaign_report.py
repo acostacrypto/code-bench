@@ -97,3 +97,17 @@ def test_variation_between_sessions(campaign, summary):
         expected.append([family, *(f"{spread:.1f} %" for spread in largest)])
 
     assert table(campaign, "Variation between sessions") == expected
+
+
+def test_the_table_of_the_main_readme():
+    """The headline figures come from the first campaign and the registry too."""
+    with open(CAMPAIGNS / "v0.1.0" / "summary.csv", newline="") as handle:
+        medians = {(r["variant"], r["operation"]): float(r["median_us"])
+                   for r in csv.DictReader(handle)}
+    expected = []
+    for name in ("HQC-1", "BIKE-L1", "Classic-McEliece-348864f", "ML-KEM-512"):
+        v = VARIANTS[name]
+        expected.append([name, f"{v.public_key:,}", f"{v.ciphertext:,}",
+                         *(f"{medians[name, op]:,.1f}" for op in bench.OPERATIONS)])
+
+    assert table(CAMPAIGNS.parents[1], "What the measurements show") == expected

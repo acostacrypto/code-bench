@@ -1,13 +1,47 @@
 # Code Bench
 
-A reproducible test bench for code-based post-quantum key encapsulation mechanisms (KEMs): HQC, BIKE and Classic McEliece, with ML-KEM as a lattice baseline.
+[![CI](https://github.com/acostacrypto/code-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/acostacrypto/code-bench/actions/workflows/ci.yml)
 
-## What it does
+**What do the code-based post-quantum key exchanges actually cost?** Code Bench measures HQC, BIKE and Classic McEliece with one harness, against ML-KEM as a lattice baseline, and publishes the raw data behind every figure.
 
-- Generates keys, encapsulates and decapsulates through [liboqs](https://github.com/open-quantum-safe/liboqs), checking every round-trip.
-- Records key and ciphertext sizes and operation times, with raw samples and environment metadata.
-- Analyses the sessions of a campaign with a notebook: tables and figures.
-- Includes a deliberately insecure toy McEliece, for learning, with its [mathematical explanation](educational/README.md).
+## What the measurements show
+
+Security level 1 on an Intel Core i7-1355U laptop, liboqs 0.17.0, called from Python. Sizes in bytes, median times in microseconds.
+
+| Level 1 variant | Public key | Ciphertext | keygen | encaps | decaps |
+|---|---:|---:|---:|---:|---:|
+| HQC-1 | 2,241 | 4,433 | 28.1 | 44.1 | 104.2 |
+| BIKE-L1 | 1,541 | 1,573 | 133.6 | 35.4 | 442.6 |
+| Classic-McEliece-348864f | 261,120 | 96 | 22,019.2 | 44.7 | 135.1 |
+| ML-KEM-512 | 800 | 768 | 20.5 | 12.9 | 11.5 |
+
+- **No code-based family wins everywhere.** HQC generates keys fastest, BIKE sends the fewest bytes but decapsulates slowest, and Classic McEliece has tiny ciphertexts and public keys of up to 1.36 MB.
+- **Measuring from Python can hide the answer.** HQC and Classic McEliece seem to encapsulate equally fast above. The wrapper copies the public key on every call: against liboqs' own benchmark in C, on another machine, [McEliece encapsulation took 2 to 3.5 times as long from Python](docs/speed_kem/README.md), and in C it was about 3 times as fast as HQC.
+- **The processor changes the ranking.** On ARM64, liboqs has optimised code for ML-KEM only, and [Classic McEliece encapsulates fastest of the three](docs/campaigns/arm64-2027-01-02/README.md) at every level.
+- **No failure is not a zero failure rate.** One million BIKE-L1 round-trips without a decryption failure [only bound the rate below 3·10⁻⁶](docs/dfr/README.md).
+
+![Median time of each operation for each variant, on a logarithmic scale](docs/campaigns/v0.1.0/times.png)
+
+Full reports, with method and threats to validity: [x86_64 campaign](docs/campaigns/v0.1.0/README.md), [ARM64 campaign](docs/campaigns/arm64-2027-01-02/README.md), [overhead of Python](docs/speed_kem/README.md), [decryption failures](docs/dfr/README.md). Speed is not a measure of security.
+
+## Why the numbers can be checked
+
+- **Pinned builds.** liboqs is compiled from a fixed commit; Python packages are pinned by hash, container images by digest and GitHub Actions by commit.
+- **Traceable runs.** Each run records CPU, compiler, build options and commit. Samples are checked against a fixed schema, so keys and secrets are not written to disk.
+- **No mixing.** The analysis refuses to combine runs from different builds, machines or parameters.
+- **Reports under test.** The result tables of the campaign and experiment reports are checked against their data, and the raw campaign samples are attached to releases with checksums.
+- **Gated changes.** Merging into `main` requires a pull request with lint, tests without network, bandit, pip-audit, gitleaks, an SBOM (Syft) and an image scan (Trivy) passing.
+
+## Inside the repository
+
+| Path | Content |
+|---|---|
+| [`src/codebench/`](src/codebench) | Command line, timing loop, result schema and environment metadata |
+| [`analysis/`](analysis) | Statistics, figures, the notebook and the experiments |
+| [`educational/`](educational) | McEliece over binary Goppa codes written from scratch, with Patterson's decoder and two attacks on it ([explained here](educational/README.md)) |
+| [`Dockerfile`](Dockerfile), [`docker/`](docker) | The image that builds and runs everything |
+| [`docs/`](docs) | Campaign and experiment reports |
+| [`tests/`](tests) | Unit and integration tests |
 
 ## Requirements
 
@@ -153,12 +187,6 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work -e PYTHONDONTWRITEBYT
 ```bash
 docker run --rm --network none -v "$PWD:/work:ro" -w /work -e PYTHONDONTWRITEBYTECODE=1 code-bench:local python -m educational.dfr
 ```
-
-## Results
-
-[Campaign v0.1.0](docs/campaigns/v0.1.0/README.md): method, results and threats to validity of three sessions on an Intel Core i7-1355U laptop under WSL2. The raw samples are attached to the release.
-
-[ARM64 campaign](docs/campaigns/arm64-2027-01-02/README.md): the same harness on an ARM64 virtual machine, where liboqs has no optimised code for HQC, BIKE or Classic McEliece.
 
 ## Security
 
