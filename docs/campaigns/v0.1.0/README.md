@@ -180,5 +180,5 @@ There were no failures in 600 round-trips per variant. That only bounds the fail
 
 **Generalisation**
 
-- One CPU, one compiler and one version of each library. Other machines, and ARM64 in particular, may order the families differently.
+- One CPU, one compiler and one version of each library. Other machines, and ARM64 in particular, may order the families differently, as the [ARM64 campaign](../arm64-2027-01-02/README.md) shows.
 - Only the KEM operations were timed. In a protocol, the time to send a public key of up to 1.36 MB may outweigh all of them.
