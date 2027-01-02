@@ -23,6 +23,15 @@ def test_cpu(tmp_path):
     assert env.cpu(path) == {"model": "Example CPU", "extensions": ["aes", "avx2", "bmi2"]}
 
 
+def test_cpu_on_arm_is_identified_by_its_codes(tmp_path):
+    path = tmp_path / "cpuinfo"
+    path.write_text("processor\t: 0\nFeatures\t: fp asimd aes sha3\n"
+                    "CPU implementer\t: 0x41\nCPU part\t: 0xd49\n")
+
+    assert env.cpu(path) == {"model": "ARM implementer 0x41, part 0xd49",
+                             "extensions": ["aes", "asimd", "sha3"]}
+
+
 def test_memory(tmp_path):
     path = tmp_path / "meminfo"
     path.write_text("MemTotal:        7990364 kB\nMemFree: 1 kB\n")

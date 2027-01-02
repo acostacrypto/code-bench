@@ -29,8 +29,11 @@ def cpu(path: Path = Path("/proc/cpuinfo")) -> dict:
         key, _, value = line.partition(":")
         fields.setdefault(key.strip(), value.strip())
     flags = fields.get("flags") or fields.get("Features") or ""
+    model = fields.get("model name")
+    if not model and "CPU part" in fields:  # ARM gives numeric codes instead of a name
+        model = f"ARM implementer {fields.get('CPU implementer')}, part {fields['CPU part']}"
     return {
-        "model": fields.get("model name"),
+        "model": model,
         "extensions": sorted(_EXTENSIONS & set(flags.split())),
     }
 

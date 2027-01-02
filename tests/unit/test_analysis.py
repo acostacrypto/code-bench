@@ -76,3 +76,12 @@ def test_runs_that_are_not_comparable_are_rejected(tmp_path, change):
 def test_no_runs():
     with pytest.raises(ValueError, match="no runs"):
         stats.load_runs([])
+
+
+def test_runs_of_different_architectures_are_not_mixed(tmp_path):
+    """The data of each architecture is analysed on its own (CB-023)."""
+    x86 = write(tmp_path / "x86", [1000])
+    arm = write(tmp_path / "arm", [1000], environment={**ENVIRONMENT, "architecture": "aarch64"})
+
+    with pytest.raises(stats.MixedRunsError, match="architecture"):
+        stats.load_runs([x86, arm])
