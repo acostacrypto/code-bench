@@ -13,7 +13,7 @@ A reproducible test bench for code-based post-quantum key encapsulation mechanis
 
 - Docker with BuildKit, and Internet access to build the image.
 - Git with support for SHA-256 repositories.
-- A POSIX shell on Linux or WSL2. The project is tested on linux/amd64; on linux/arm64 its KEMs and tests were checked once under emulation, not on ARM hardware, and CI does not cover it.
+- A POSIX shell on Linux or WSL2. The project is tested on linux/amd64. On linux/arm64 it is checked by the [ARM64 campaign](#arm64), which pull requests do not run.
 
 ## Quick start
 
@@ -120,7 +120,7 @@ docker run --rm --network none -v "$PWD:/work" -w /work --user "$(id -u):$(id -g
 
 ## ARM64
 
-The [ARM64 campaign workflow](.github/workflows/campaign-arm64.yml) runs three sessions on a GitHub-hosted ARM64 machine and publishes the data as an artifact of the run. Start it from the Actions tab. Data of different architectures are analysed separately: the analysis refuses to mix them.
+The [ARM64 campaign workflow](.github/workflows/campaign-arm64.yml) runs three sessions on a GitHub-hosted ARM64 machine and publishes the data as an artifact of the run. Start it from the Actions tab. Data of different architectures are analysed separately: the analysis refuses to mix them. [Results](docs/campaigns/arm64-2027-01-02/README.md).
 
 ## The image
 
@@ -157,6 +157,8 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work -e PYTHONDONTWRITEBYT
 ## Results
 
 [Campaign v0.1.0](docs/campaigns/v0.1.0/README.md): method, results and threats to validity of three sessions on an Intel Core i7-1355U laptop under WSL2. The raw samples are attached to the release.
+
+[ARM64 campaign](docs/campaigns/arm64-2027-01-02/README.md): the same harness on an ARM64 virtual machine, where liboqs has no optimised code for HQC, BIKE or Classic McEliece.
 
 ## Security
 

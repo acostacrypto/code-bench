@@ -6,7 +6,7 @@ import pytest
 
 from codebench import bench, registry
 
-CAMPAIGN = Path(__file__).parents[2] / "docs" / "campaigns" / "v0.1.0"
+CAMPAIGNS = Path(__file__).parents[2] / "docs" / "campaigns"
 VARIANTS = {v.name: v for v in registry.VARIANTS}
 MCELIECE = ("348864", "460896", "6688128", "6960119", "8192128")
 # Fastest key generation of each family and level, and its ML-KEM baseline.
@@ -17,15 +17,20 @@ COMPARED = [
 ]
 
 
+@pytest.fixture(scope="module", params=["v0.1.0", "arm64-2027-01-02"])
+def campaign(request):
+    return CAMPAIGNS / request.param
+
+
 @pytest.fixture(scope="module")
-def summary():
-    with open(CAMPAIGN / "summary.csv", newline="") as handle:
+def summary(campaign):
+    with open(campaign / "summary.csv", newline="") as handle:
         return {(r["variant"], r["operation"]): r for r in csv.DictReader(handle)}
 
 
-def table(heading):
+def table(campaign, heading):
     """Rows of the first table under a heading, without its header."""
-    text = (CAMPAIGN / "README.md").read_text().split(f"## {heading}\n", 1)[1]
+    text = (campaign / "README.md").read_text().split(f"## {heading}\n", 1)[1]
     lines = text[text.index("|"):].split("\n\n", 1)[0].splitlines()
     return [[cell.strip() for cell in line.strip("|").split("|")] for line in lines[2:]]
 
@@ -40,25 +45,26 @@ def test_summary_covers_every_variant_and_operation_without_failures(summary):
 
 
 def test_sizes():
-    assert table("Sizes") == [
+    """Sizes do not depend on the architecture: only the first campaign lists them."""
+    assert table(CAMPAIGNS / "v0.1.0", "Sizes") == [
         [v.name, str(v.level), f"{v.public_key:,}", f"{v.secret_key:,}", f"{v.ciphertext:,}",
          f"{v.public_key + v.ciphertext:,}"]
         for v in registry.VARIANTS if not v.name.endswith("f")
     ]
 
 
-def test_times(summary):
+def test_times(campaign, summary):
     def cell(variant, operation):
         median, low, high = (value(summary, variant, operation, field)
                              for field in ("median_us", "q1_us", "q3_us"))
         return f"{median:,.1f} ({low:,.1f}–{high:,.1f})"
 
-    assert table("Times") == [
+    assert table(campaign, "Times") == [
         [name, *(cell(name, op) for op in bench.OPERATIONS)] for name in VARIANTS
     ]
 
 
-def test_ratios_to_the_baseline(summary):
+def test_ratios_to_the_baseline(campaign, summary):
     expected = []
     for names, baseline in COMPARED:
         for name in names:
@@ -67,10 +73,10 @@ def test_ratios_to_the_baseline(summary):
                       for op in bench.OPERATIONS]
             expected.append([str(VARIANTS[name].level), name, *(f"{r:,.1f}" for r in ratios)])
 
-    assert table("Relative to ML-KEM") == expected
+    assert table(campaign, "Relative to ML-KEM") == expected
 
 
-def test_mceliece_pairs(summary):
+def test_mceliece_pairs(campaign, summary):
     expected = []
     for params in MCELIECE:
         base, fast = f"Classic-McEliece-{params}", f"Classic-McEliece-{params}f"
@@ -79,10 +85,10 @@ def test_mceliece_pairs(summary):
                    for op in bench.OPERATIONS]
         expected.append([params, *(f"{100 * change:+z.1f} %" for change in (first, *medians))])
 
-    assert table("Classic McEliece with and without `f`") == expected
+    assert table(campaign, "Classic McEliece with and without `f`") == expected
 
 
-def test_variation_between_sessions(summary):
+def test_variation_between_sessions(campaign, summary):
     expected = []
     for family in registry.FAMILIES:
         names = [v.name for v in registry.VARIANTS if v.family == family]
@@ -90,4 +96,4 @@ def test_variation_between_sessions(summary):
                    for op in bench.OPERATIONS]
         expected.append([family, *(f"{spread:.1f} %" for spread in largest)])
 
-    assert table("Variation between sessions") == expected
+    assert table(campaign, "Variation between sessions") == expected
