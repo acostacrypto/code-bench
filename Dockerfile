@@ -22,6 +22,11 @@ RUN sh /usr/local/bin/fetch-oqs-source.sh https://github.com/open-quantum-safe/l
 # Recorded in the metadata of every run.
 RUN gcc --version | head -n 1 > /opt/oqs/compiler.txt
 
+# speed_kem, liboqs' own benchmark. In the final image it uses the library of /opt/oqs, as Python does.
+FROM builder AS speed-builder
+RUN cmake -S liboqs -B liboqs/build -DOQS_BUILD_ONLY_LIB=OFF \
+    && cmake --build liboqs/build --target speed_kem
+
 FROM ${BASE_IMAGE} AS runtime
 ARG LIBOQS_REF=53cad902c0e2b9104de2497c0cf2c86d1f6a2b83
 ENV DEBIAN_FRONTEND=noninteractive
@@ -46,3 +51,10 @@ COPY --chmod=755 docker/codebench-analyze /usr/local/bin/codebench-analyze
 RUN check-kems && python -c 'import oqs; assert oqs.oqs_version() == "0.17.0"'
 WORKDIR /work
 CMD ["bash"]
+
+# Optional image with speed_kem: docker build --target speed.
+FROM runtime AS speed
+COPY --from=speed-builder /src/liboqs/build/tests/speed_kem /usr/local/bin/speed_kem
+
+# Default target. Keep it last.
+FROM runtime AS default

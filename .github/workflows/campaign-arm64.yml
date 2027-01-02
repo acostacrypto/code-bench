@@ -1,0 +1,51 @@
+name: ARM64 campaign
+
+# Runs on demand, and on a pull request that changes this file. The data is
+# published as an artifact of the run: nothing is committed from here.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/campaign-arm64.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  campaign:
+    name: campaign-arm64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The commit itself, not the temporary merge of a pull request: it is recorded.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Build image
+        run: docker build -t code-bench:local .
+      - name: Check KEMs
+        run: docker run --rm --network none code-bench:local check-kems
+      - name: Unit tests without network
+        run: >
+          docker run --rm --network none
+          -v "$PWD:/work:ro" -w /work
+          -e PYTHONDONTWRITEBYTECODE=1
+          code-bench:local pytest
+      # The three sessions run one after another on the same virtual machine.
+      - name: Measure
+        run: |
+          for i in 1 2 3; do
+            docker run --rm --network none -v "$PWD:/work" -w /work --user "$(id -u):$(id -g)" \
+              code-bench:local codebench run --iterations 200 --warmup 10 --seed "$i" \
+              --conditions "GitHub-hosted ubuntu-24.04-arm runner, session $i" --out "results/arm64-00$i"
+          done
+      - name: Analyse
+        run: >
+          docker run --rm --network none -v "$PWD:/work" -w /work --user "$(id -u):$(id -g)"
+          code-bench:local codebench-analyze results/arm64-001 results/arm64-002 results/arm64-003
+      - name: Publish the data
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: campaign-arm64
+          path: results/
+          if-no-files-found: error

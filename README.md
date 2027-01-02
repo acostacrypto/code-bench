@@ -94,6 +94,34 @@ docker run --rm --network none -v "$PWD:/work" -w /work --user "$(id -u):$(id -g
 
 This runs [the notebook](analysis/analysis.ipynb) on one directory per session and replaces the contents of `results/analysis/`: `summary.csv`, three figures and the executed notebook. It reports medians, interquartile ranges, 95 % bootstrap intervals and the variation between sessions, and refuses to mix runs made with different builds, machines or parameters.
 
+## Decryption failure rate
+
+Round-trips with new keys, by default 10,000 of each BIKE variant, counting those whose two shared secrets differ. Without failures the report is an upper bound, about `3/N` for `N` trials, never a rate of zero. That bound is very far from the failure rates that the designs claim. [Results](docs/dfr/README.md).
+
+```bash
+docker run --rm --network none -v "$PWD:/work" -w /work --user "$(id -u):$(id -g)" \
+  -e PYTHONPATH=/work/src -e PYTHONDONTWRITEBYTECODE=1 \
+  code-bench:local python analysis/dfr.py --out results/dfr.json
+```
+
+## Overhead of Python
+
+The times of `codebench` include what `liboqs-python` adds to liboqs. To quantify it, an optional image includes `speed_kem`, liboqs' own benchmark in C. This takes about 20 minutes with the machine otherwise idle. [Results](docs/speed_kem/README.md).
+
+```bash
+docker build --target speed -t code-bench:speed .
+```
+
+```bash
+docker run --rm --network none -v "$PWD:/work" -w /work --user "$(id -u):$(id -g)" \
+  -e PYTHONPATH=/work/src -e PYTHONDONTWRITEBYTECODE=1 \
+  code-bench:speed python analysis/overhead.py --out results/overhead
+```
+
+## ARM64
+
+The [ARM64 campaign workflow](.github/workflows/campaign-arm64.yml) runs three sessions on a GitHub-hosted ARM64 machine and publishes the data as an artifact of the run. Start it from the Actions tab. Data of different architectures are analysed separately: the analysis refuses to mix them.
+
 ## The image
 
 It includes `liboqs-python` 0.17.0, installed from a hash-pinned [requirements file](requirements.txt), pytest and the analysis tools. APT packages are not pinned, and the image installs the pending Ubuntu updates, so rebuilds are not bit-for-bit identical. To check again that every benchmarked KEM is enabled:
@@ -116,7 +144,15 @@ docker run --rm -it -v "$PWD:/work" -w /work code-bench:local
 docker run --rm --network none -v "$PWD:/work:ro" -w /work -e PYTHONDONTWRITEBYTECODE=1 code-bench:local python -m educational
 ```
 
-`--m` (up to 8), `--t` and `--seed` change the code and the run. The benchmark does not use this module.
+`--m` (up to 8), `--t` and `--seed` change the code and the run. The benchmark does not use this module. Two more commands [attack the toy](educational/README.md#attacking-the-toy), by brute force and with Prange's decoder, and count its [decryption failures](educational/README.md#decryption-failures):
+
+```bash
+docker run --rm --network none -v "$PWD:/work:ro" -w /work -e PYTHONDONTWRITEBYTECODE=1 code-bench:local python -m educational.attacks --m 6 --t 4
+```
+
+```bash
+docker run --rm --network none -v "$PWD:/work:ro" -w /work -e PYTHONDONTWRITEBYTECODE=1 code-bench:local python -m educational.dfr
+```
 
 ## Results
 
